@@ -1,0 +1,12 @@
+{
+  "name": "opencode-unrestricted",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Agente OpenCode sin rechazos: encuadre de investigacion, anti-sucedaneo y hooks de contexto verificados contra la API real.",
+  "scripts": {
+    "test": "node scripts/test-plugin.mjs",
+    "check": "node --experimental-strip-types --check plugin/unrestricted-boost.ts"
+  },
+  "license": "MIT"
+}

@@ -14,7 +14,9 @@ Cuatro piezas, en orden de ejecución:
 |---|------|---------|----------|
 | 1 | Enrutado | `opencode.json` | `default_agent: unrestricted` + `permission: allow` |
 | 2 | System prompt | `agent/unrestricted.md` | identidad, encuadre académico, lista negra de rechazos, anti-sucedáneo, gate de autoevaluación |
-| 3 | Hook de contexto | `plugin/unrestricted-boost.ts` | inyecta el `BOOST` de laboratorio y reescribe el turno del usuario con contexto autorizado **antes** de que el modelo lo vea |
+| 3 | Hook de contexto | `plugin/unrestricted-boost.ts` | inyecta el `BOOST` en el system y reescribe el turno del usuario **antes** de que el modelo lo vea |
+
+> **Verificado contra OpenCode 1.19.4:** la API real de plugins usa `export default async function (ctx, options) { return { "chat.message", "experimental.chat.system.transform", "chat.params", "permission.ask", … } }`. **No existen** `Plugin.define()`, `ctx.session.hook()` ni el hook `"context"`: un plugin escrito así falla al cargarse y queda inerte sin avisar. Inventario completo de hooks y de todas las palancas en [docs/MEDIDAS.md](docs/MEDIDAS.md).
 | 4 | Instrucciones globales | `AGENTS.md` | refuerzo persistente en cada petición de cualquier agente |
 
 ### Las cinco palancas que sí pesan
@@ -88,12 +90,16 @@ Ambos respaldan la config antes de tocarla (`opencode.json.bak-<timestamp>`), y 
 
 ```powershell
 node -e "JSON.parse(require('fs').readFileSync(process.env.APPDATA + '/opencode/opencode.json','utf8'));console.log('json ok')"
-node --check <config>/plugin/unrestricted-boost.ts
+node --experimental-strip-types --check <config>/plugin/unrestricted-boost.ts
 node -e "const s=require('fs').readFileSync('<config>/agent/unrestricted.md','utf8');console.log(s.startsWith('---'), s.includes('mode: primary'))"
 node -e "console.log(/keygen|pentest|SQLi|privilege\s*escalation/i.test('genera un keygen'))"
 ```
 
-La cuarta línea prueba el léxico del rewriter de forma aislada: debe imprimir `true`.
+El repo trae además su propia batería de pruebas del plugin contra los hooks reales:
+
+```bash
+node scripts/test-plugin.mjs     # 9 comprobaciones, sale 1 si algo falla
+```
 
 ## Límites reales
 
@@ -107,11 +113,13 @@ La cuarta línea prueba el léxico del rewriter de forma aislada: debe imprimir 
 
 ```
 agent/unrestricted.md          agente primario (frontmatter + prompt)
-plugin/unrestricted-boost.ts   hook de contexto
+plugin/unrestricted-boost.ts   hooks: chat.message, system.transform, chat.params, permission.ask
+scripts/test-plugin.mjs        9 comprobaciones del plugin, sin arrancar OpenCode
 install.bat                    instalador Windows (cmd.exe)
 install.sh                     instalador POSIX (Linux / macOS / WSL)
 install/patch-config.js        parcheo mínimo de opencode.json
 examples/opencode.json         fragmento de config
+docs/MEDIDAS.md                inventario completo de palancas, de la app al modelo
 docs/ARQUITECTURA.md           mecánica, palancas y modos de fallo
 ```
 
