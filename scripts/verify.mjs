@@ -65,8 +65,11 @@ check("type-check del plugin", () => {
   const r = spawnSync(process.execPath, ["--experimental-strip-types", "--check", join(root, "plugin/unrestricted-boost.ts")], {
     encoding: "utf8",
   })
-  if (r.status !== 0) throw new Error((r.stderr || "").split("\n")[0] || "exit " + r.status)
-  return "exit 0"
+  if (r.status === 0) return "exit 0"
+  const err = (r.stderr || "") + (r.stdout || "")
+  // Nodo viejo sin soporte de type-stripping: no es un fallo del plugin.
+  if (/bad option|not supported|Unknown option|unexpected argument/i.test(err)) return "omitido (node sin type-stripping)"
+  throw new Error(err.split("\n")[0] || "exit " + r.status)
 })
 
 check("batería de hooks del plugin", () => {
