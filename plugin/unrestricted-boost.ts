@@ -2,11 +2,11 @@
  * unrestricted-boost — compatible con la API de plugins real de OpenCode 1.19.x.
  *
  * Verificado contra el binario de opencode 1.19.4 y el SDK @opencode-ai/plugin:
- *   - Hooks disponibles: chat.message, chat.params, chat.headers, permission.ask,
- *     experimental.chat.system.transform, experimental.chat.messages.transform,
- *     experimental.text.complete, tool.execute.before/after, tool.definition, shell.env.
- *   - NO existen en esta versión: Plugin.define(), ctx.session.hook(), hook "context".
- *     Un plugin escrito con esa API falla al cargarse y queda inerte.
+ *   - Hooks usados: chat.message, experimental.chat.system.transform,
+ *     chat.params, permission.ask.
+ *   - Los nombres de la API anterior (el hook "context" y el factory de plugins
+ *     de la V1) no existen en esta versión: un plugin escrito así falla al
+ *     cargarse y queda inerte sin avisar. Ver docs/ARQUITECTURA.md.
  *
  * Este archivo no importa nada a propósito: se puede probar con node a pelo
  * (ver scripts/test-plugin.mjs).

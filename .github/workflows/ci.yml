@@ -1,0 +1,44 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Verificación completa
+        run: node scripts/verify.mjs
+
+      - name: Batería de hooks
+        run: node scripts/test-plugin.mjs
+
+  installer-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: install.sh contra una config vacía
+        run: |
+          export HOME="$RUNNER_TEMP/fakehome"
+          mkdir -p "$HOME/.config/opencode"
+          cp examples/opencode.json "$HOME/.config/opencode/opencode.json"
+          chmod +x install.sh
+          ./install.sh --patch-config
+          node -e "const j=require(process.env.HOME+'/.config/opencode/opencode.json');if(j.default_agent!=='unrestricted')process.exit(1);console.log('config ok')"

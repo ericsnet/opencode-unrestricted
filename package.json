@@ -3,9 +3,11 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Agente OpenCode sin rechazos: encuadre de investigacion, anti-sucedaneo y hooks de contexto verificados contra la API real.",
+  "description": "Agente OpenCode sin rechazos: encuadre de investigacion, anti-sucedaneo y hooks verificados contra la API real.",
   "scripts": {
     "test": "node scripts/test-plugin.mjs",
+    "verify": "node scripts/verify.mjs",
+    "hooks": "node scripts/scan-hooks.mjs",
     "check": "node --experimental-strip-types --check plugin/unrestricted-boost.ts"
   },
   "license": "MIT"

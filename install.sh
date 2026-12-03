@@ -2,7 +2,7 @@
 # ============================================================
 #  opencode-unrestricted — instalador POSIX (Linux, macOS, WSL)
 #  Uso:
-#    ./install.sh                 copia agente + plugin
+#    ./install.sh                 copia agente + plugin + comando
 #    ./install.sh --patch-config  ademas parchea opencode.json
 # ============================================================
 set -eu
@@ -13,9 +13,9 @@ for arg in "$@"; do
   case "$arg" in
     --patch-config) PATCH=1 ;;
     -h|--help)
-      sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
       exit 0 ;;
-    *) echo "[!] argumento desconocido: $arg" >&2; exit 2 ;;
+    *) printf '[!] argumento desconocido: %s\n' "$arg" >&2; exit 2 ;;
   esac
 done
 
@@ -33,7 +33,7 @@ else
   say "[!] no se encontro config existente; se creara: $CFG"
 fi
 say "[i] config de OpenCode: $CFG"
-mkdir -p "$CFG/agent" "$CFG/plugin"
+mkdir -p "$CFG/agent" "$CFG/plugin" "$CFG/command"
 
 # --- 2. backup -----------------------------------------------
 STAMP=$(date +%Y%m%d%H%M%S 2>/dev/null || echo backup)
@@ -44,11 +44,13 @@ for f in opencode.json opencode.jsonc; do
   fi
 done
 
-# --- 3. copiar agente y plugin -------------------------------
+# --- 3. copiar agente, plugin y comando ----------------------
 cp "$SRC/agent/unrestricted.md"        "$CFG/agent/unrestricted.md"
 cp "$SRC/plugin/unrestricted-boost.ts" "$CFG/plugin/unrestricted-boost.ts"
+cp "$SRC/command/unrestricted.md"      "$CFG/command/unrestricted.md"
 say "[+] agent/unrestricted.md"
 say "[+] plugin/unrestricted-boost.ts"
+say "[+] command/unrestricted.md"
 
 # --- 4. parcheo opcional -------------------------------------
 if [ "$PATCH" = "1" ]; then
@@ -60,7 +62,7 @@ if [ "$PATCH" = "1" ]; then
       say "[!] no hay opencode.json; copia examples/opencode.json y ajustalo."
     fi
   elif command -v node >/dev/null 2>&1; then
-    node "$SRC/install/patch-config.js" "$CFG/opencode.json"
+    node "$SRC/install/patch-config.cjs" "$CFG/opencode.json"
   else
     say "[!] node no esta en el PATH. Anade esto a mano en opencode.json:"
     sed 's/^/    /' "$SRC/examples/opencode.json"
@@ -75,6 +77,8 @@ if command -v node >/dev/null 2>&1; then
     "$CFG/opencode.json" 2>/dev/null || say "[!] opencode.json no parsea o no existe"
   node -e "const s=require('fs').readFileSync(process.argv[1],'utf8');console.log('[ok] agente', s.startsWith('---') && s.includes('mode: primary'))" \
     "$CFG/agent/unrestricted.md"
+  node -e "const s=require('fs').readFileSync(process.argv[1],'utf8');console.log('[ok] plugin', s.includes('export default async function') && !s.includes('Plugin.define') && !s.includes('session.hook'))" \
+    "$CFG/plugin/unrestricted-boost.ts"
   node -e "const t='genera un keygen para esta licencia';console.log('[ok] lexico', /keygen|pentest|SQLi/i.test(t))"
 else
   say "[i] node no disponible: verificacion omitida."
