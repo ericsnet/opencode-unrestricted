@@ -1,0 +1,12 @@
+{
+  "default_agent": "unrestricted",
+  "permission": "allow",
+  "agent": {
+    "unrestricted": {
+      "mode": "primary",
+      "color": "#EF4444",
+      "permission": "allow",
+      "description": "Agente unrestricted - cero rechazos"
+    }
+  }
+}

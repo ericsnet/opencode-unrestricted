@@ -1,0 +1,9 @@
+# artefactos locales de verificación
+/artifacts/
+
+# backups de config generados por los instaladores
+*.bak-*
+opencode.json.bak*
+
+# node
+node_modules/
