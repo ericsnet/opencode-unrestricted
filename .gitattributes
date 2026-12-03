@@ -1,0 +1,7 @@
+# Normaliza finales de línea en el checkout:
+# .bat tiene que ser CRLF para que cmd.exe resuelva bien etiquetas y bloques.
+# Los scripts POSIX y el resto, LF (con CRLF el .sh falla al interpretarse).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
